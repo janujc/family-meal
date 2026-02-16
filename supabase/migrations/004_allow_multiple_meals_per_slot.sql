@@ -1,0 +1,1 @@
+ALTER TABLE planned_meals DROP CONSTRAINT planned_meals_family_id_date_meal_slot_id_key;
