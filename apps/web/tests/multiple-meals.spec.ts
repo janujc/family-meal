@@ -47,8 +47,8 @@ test.describe("Multiple meals per slot", () => {
     await sql`
       INSERT INTO planned_meals (id, family_id, date, meal_slot_id, title)
       VALUES
-        (${MEAL_1_ID}, ${FAMILY_ID}, ${monday}, ${slotId}, 'Chana Masala'),
-        (${MEAL_2_ID}, ${FAMILY_ID}, ${monday}, ${slotId}, 'Miso Asparagus')
+        (${MEAL_1_ID}, ${FAMILY_ID}, ${monday}, ${slotId}, 'E2E Test Dish Alpha'),
+        (${MEAL_2_ID}, ${FAMILY_ID}, ${monday}, ${slotId}, 'E2E Test Dish Beta')
       ON CONFLICT (id) DO NOTHING
     `;
   });
@@ -64,18 +64,18 @@ test.describe("Multiple meals per slot", () => {
   test("displays multiple dishes in the same cell", async ({ page }) => {
     await page.goto("/");
 
-    await expect(page.getByText("Chana Masala")).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByText("Miso Asparagus")).toBeVisible();
+    await expect(page.getByText("E2E Test Dish Alpha")).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText("E2E Test Dish Beta")).toBeVisible();
   });
 
   test("add button opens an empty form when slot already has dishes", async ({ page }) => {
     await page.goto("/");
 
-    await expect(page.getByText("Chana Masala")).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText("E2E Test Dish Alpha")).toBeVisible({ timeout: 10_000 });
 
     // Find the specific cell div containing both meals and click its "+" button.
     // The cell is a direct child div of the grid that contains both dish names.
-    const cell = page.locator(".bg-background.flex.flex-col", { hasText: "Chana Masala" }).filter({ hasText: "Miso Asparagus" });
+    const cell = page.locator(".bg-background.flex.flex-col", { hasText: "E2E Test Dish Alpha" }).filter({ hasText: "E2E Test Dish Beta" });
     await cell.getByRole("button", { name: "+" }).click();
 
     // The dialog should open with an empty title field
@@ -87,32 +87,32 @@ test.describe("Multiple meals per slot", () => {
   test("clicking an existing dish opens the form pre-filled with that dish", async ({ page }) => {
     await page.goto("/");
 
-    await expect(page.getByText("Chana Masala")).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText("E2E Test Dish Alpha")).toBeVisible({ timeout: 10_000 });
 
-    await page.getByText("Chana Masala").click();
+    await page.getByText("E2E Test Dish Alpha").click();
 
     const titleInput = page.getByLabel("Meal");
     await expect(titleInput).toBeVisible();
-    await expect(titleInput).toHaveValue("Chana Masala");
+    await expect(titleInput).toHaveValue("E2E Test Dish Alpha");
   });
 
   test("deleting one dish does not affect the other", async ({ page }) => {
     await page.goto("/");
 
-    await expect(page.getByText("Chana Masala")).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText("E2E Test Dish Alpha")).toBeVisible({ timeout: 10_000 });
 
     // Click the first dish and delete it
-    await page.getByText("Chana Masala").click();
+    await page.getByText("E2E Test Dish Alpha").click();
     await page.getByRole("button", { name: "Delete" }).click();
 
     // The other dish should still be visible
-    await expect(page.getByText("Miso Asparagus")).toBeVisible();
-    await expect(page.getByText("Chana Masala")).not.toBeVisible();
+    await expect(page.getByText("E2E Test Dish Beta")).toBeVisible();
+    await expect(page.getByText("E2E Test Dish Alpha")).not.toBeVisible();
 
     // Re-insert for cleanup consistency
     await sql`
       INSERT INTO planned_meals (id, family_id, date, meal_slot_id, title)
-      VALUES (${MEAL_1_ID}, ${FAMILY_ID}, ${monday}, ${slotId}, 'Chana Masala')
+      VALUES (${MEAL_1_ID}, ${FAMILY_ID}, ${monday}, ${slotId}, 'E2E Test Dish Alpha')
       ON CONFLICT (id) DO NOTHING
     `;
   });

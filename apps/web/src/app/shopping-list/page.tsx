@@ -120,35 +120,64 @@ export default function ShoppingListPage() {
           No recipes planned for this week.
         </p>
       ) : (
-        <ul className="space-y-1">
-          {items.map((item) => (
-            <li key={item.key} className="flex items-center gap-3 py-1">
-              <input
-                type="checkbox"
-                checked={checked.has(item.key)}
-                onChange={() => toggleCheck(item.key)}
-                className="h-4 w-4 rounded border-border"
-              />
-              <span
-                className={
-                  checked.has(item.key)
-                    ? "line-through text-muted-foreground"
-                    : ""
-                }
-              >
-                {item.quantity != null && (
-                  <span className="font-medium">
-                    {item.quantity % 1 === 0
-                      ? item.quantity
-                      : item.quantity.toFixed(2)}{" "}
+        <>
+          <ul className="space-y-1">
+            {items
+              .filter((item) => !checked.has(item.key))
+              .map((item) => (
+                <li key={item.key} className="flex items-center gap-3 py-1">
+                  <input
+                    type="checkbox"
+                    checked={false}
+                    onChange={() => toggleCheck(item.key)}
+                    className="h-4 w-4 rounded border-border"
+                  />
+                  <span>
+                    {item.quantity != null && (
+                      <span className="font-medium">
+                        {item.quantity % 1 === 0
+                          ? item.quantity
+                          : item.quantity.toFixed(2)}{" "}
+                      </span>
+                    )}
+                    {item.unit && <span>{item.unit} </span>}
+                    {item.name}
                   </span>
-                )}
-                {item.unit && <span>{item.unit} </span>}
-                {item.name}
-              </span>
-            </li>
-          ))}
-        </ul>
+                </li>
+              ))}
+          </ul>
+          {checked.size > 0 && (
+            <>
+              <hr className="my-4 border-border" />
+              <p className="text-xs text-muted-foreground mb-2">Checked off</p>
+              <ul className="space-y-1">
+                {items
+                  .filter((item) => checked.has(item.key))
+                  .map((item) => (
+                    <li key={item.key} className="flex items-center gap-3 py-1">
+                      <input
+                        type="checkbox"
+                        checked={true}
+                        onChange={() => toggleCheck(item.key)}
+                        className="h-4 w-4 rounded border-border"
+                      />
+                      <span className="line-through text-muted-foreground">
+                        {item.quantity != null && (
+                          <span className="font-medium">
+                            {item.quantity % 1 === 0
+                              ? item.quantity
+                              : item.quantity.toFixed(2)}{" "}
+                          </span>
+                        )}
+                        {item.unit && <span>{item.unit} </span>}
+                        {item.name}
+                      </span>
+                    </li>
+                  ))}
+              </ul>
+            </>
+          )}
+        </>
       )}
     </div>
   );
